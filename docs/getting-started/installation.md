@@ -14,17 +14,10 @@ The plugin uses the existing CLI login for Local and Cloud, not a separate Cloud
 
 ## Install the Devin CLI
 
-macOS and Linux:
+Install the CLI by following the instructions for your system at
+[cli.devin.ai](https://cli.devin.ai), then sign in:
 
 ```sh
-curl -fsSL https://cli.devin.ai/install.sh | bash
-devin auth login
-```
-
-Windows PowerShell:
-
-```powershell
-irm https://static.devin.ai/cli/setup.ps1 | iex
 devin auth login
 ```
 
@@ -54,7 +47,7 @@ installation cannot occupy the same plugin directory. See
 [local development](../../CONTRIBUTING.md#use-a-local-checkout).
 
 Restart Hermes. For Desktop, turn on the Desktop half under
-**Capabilities → Plugins → Devin**.
+**Hermes Market → Plugins → Devin** (**Capabilities → Plugins** in the classic interface).
 
 ## Configure your first Local run
 

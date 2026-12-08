@@ -18,7 +18,8 @@ import pytest
 PROBE = r"""
 import inspect, json
 from hermes_cli import plugins
-from tools import approval, interrupt, approval_context
+from tools import approval, interrupt
+from gateway import session_context
 import toolsets
 ctx = plugins.PluginContext
 out = {
@@ -31,7 +32,7 @@ out = {
     "approval": list(inspect.signature(approval.request_tool_approval).parameters),
     "consume_yield": hasattr(interrupt, "consume_yield"),
     "is_interrupted": hasattr(interrupt, "is_interrupted"),
-    "session_key": hasattr(approval_context, "get_current_session_key"),
+    "session_key": hasattr(session_context, "get_session_env"),
     "delegation": "delegation" in toolsets.TOOLSETS,
 }
 try:

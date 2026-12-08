@@ -90,3 +90,20 @@ recorded; unapproved configuration changes cancel a pinned run. See
 ## Settings are read live
 
 Settings are read and validated on every call, so a change in `config.yaml` applies to the next run without a restart. Invalid settings refuse runs; they never fall back to something more permissive. `persist_runs` is the exception: it is read once at startup.
+
+## Hermes internals the plugin still uses
+
+The plugin uses Hermes' public plugin API wherever one exists (see Hermes'
+`developer-guide/plugins/public-api.md`). For example, the conversation a
+background run reports back to is read through `gateway.session_context.get_session_env`.
+Five imports have no public equivalent yet, so `hermes plugins validate` lists them
+under catalog rule 9. Each one is imported inside a function and fails safe if Hermes
+moves it.
+
+| Import | Used for | If it is missing |
+|---|---|---|
+| `tools.approval.request_tool_approval` (`approval.py`) | The Hermes approval prompt for every launch, with "always allow" remembered per rule key. `ctx` has no method to request an approval from inside a tool. | Fails closed: the launch is blocked. |
+| `tools.interrupt.is_interrupted` (`core.py`) | Stops a foreground run when the user interrupts the turn. There is no public interrupt signal for plugin tools. | The run continues to its timeout or until it is cancelled. |
+| `tools.interrupt.consume_yield` (`core.py`) | Moves a foreground run to the background when the user yields the turn. | Yielding has no effect on the run. |
+| `tools.environments.local.hermes_subprocess_env` (`runner.py`) | Strips Hermes' provider, bot and tool credentials from the Devin process environment. There is no public child-environment sanitizer. | The parent environment is passed through unchanged. |
+| `hermes_cli.plugins.discover_plugins` and `get_plugin_manager` (`dashboard/plugin_api.py`) | Lets the Desktop panel's backend reach the agent half loaded in the same process (live runs, Stop, follow-ups, card answers). There is no public way for a dashboard backend to find its own plugin's loaded agent half. | Falls back to the plugin modules already imported in the process. Runs are still read from their saved snapshots. |

@@ -70,9 +70,8 @@ def resolve_cli(cfg: DevinConfig, which: Callable[[str], str | None] = shutil.wh
         where = f"at {cfg.cli_path!r}" if cfg.cli_path else "on PATH"
         raise RunRefused(
             ErrorCode.CLI_NOT_FOUND.value,
-            f"Devin CLI not found {where}. Install it from https://cli.devin.ai "
-            "(Windows: irm https://static.devin.ai/cli/setup.ps1 | iex; macOS/Linux: "
-            "curl -fsSL https://cli.devin.ai/install.sh | bash), or set cli_path in the plugin settings.",
+            f"Devin CLI not found {where}. Install it by following the instructions at "
+            "https://cli.devin.ai, sign in with `devin auth login`, or set cli_path in the plugin settings.",
         )
     return [path]
 

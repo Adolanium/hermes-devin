@@ -137,6 +137,22 @@ async function refreshRuns() {
 
 const baseName = path => String(path || '').split(/[\\/]/).filter(Boolean).pop() || String(path || '')
 
+// ctx.rest rejects with the transport's wording around the backend's JSON body, e.g.
+// "Error invoking remote method 'hermes:api': Error: 409: {"detail":"…"}". Show only the detail.
+const errorText = (error, fallback) => {
+  const raw = String((error && error.message) || '')
+  const json = raw.indexOf('{')
+  if (json >= 0) {
+    try {
+      const detail = JSON.parse(raw.slice(json)).detail
+      if (typeof detail === 'string' && detail) return detail
+    } catch {}
+  }
+  return raw.replace(/^Error invoking remote method '[^']*': (Error: )?/, '') || fallback
+}
+
+const FOLDER_EXAMPLE = /^win/i.test((typeof navigator !== 'undefined' && navigator.platform) || '') ? 'E:\\Dev\\myapp' : '~/dev/myapp'
+
 function shortPath(path, cwd) {
   const p = String(path || '')
   const root = String(cwd || '')
@@ -269,6 +285,9 @@ const CSS = `
 @keyframes devin-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .devin-flash { animation: devin-flash 1.6s ease-out; }
 .devin-in { animation: devin-in 0.25s ease-out; }
+.devin-stats-wrap { container-type: inline-size; }
+.devin-stats { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 600px) { .devin-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .devin-sweep { position: absolute; left: 0; right: 0; top: 0; height: 2px; overflow: hidden; }
 .devin-sweep::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--ui-accent), var(--ui-cyan), transparent); animation: devin-sweep 1.4s linear infinite; }
 @keyframes devin-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
@@ -856,7 +875,7 @@ function PendingRequest({ runId, ask }) {
     try {
       await rest(`/runs/${runId}/permissions/${ask.ask_id}`, { method: 'POST', body: { allow } })
     } catch (error) {
-      host.notify({ kind: 'error', message: (error && error.message) || 'Could not answer Devin' })
+      host.notify({ kind: 'error', message: errorText(error, 'Could not answer Devin') })
       setBusy(false)
     }
   }
@@ -941,7 +960,7 @@ function FollowUpBox({ runId, active }) {
 
       setText('')
     } catch (error) {
-      host.notify({ kind: 'error', message: (error && error.message) || 'Could not send the follow-up' })
+      host.notify({ kind: 'error', message: errorText(error, 'Could not send the follow-up') })
     } finally {
       setBusy(false)
     }
@@ -1065,7 +1084,7 @@ function RunCard({ runId, ctx, compact = false, wide = false }) {
       await rest(`/runs/${runId}/reconnect`, { method: 'POST' })
       host.notify({ kind: 'info', message: 'Cloud session is reachable. Remote activity is not confirmed; check the Cloud session before continuing.' })
     } catch (error) {
-      host.notify({ kind: 'error', message: error?.message || 'Could not reconnect to the Cloud session.' })
+      host.notify({ kind: 'error', message: errorText(error, 'Could not reconnect to the Cloud session.') })
     } finally { setReconnecting(false) }
   }
   const stop = async () => {
@@ -1075,7 +1094,7 @@ function RunCard({ runId, ctx, compact = false, wide = false }) {
       await rest(`/runs/${runId}/cancel`, { method: 'POST' })
       host.notify({ kind: 'info', message: `Stopping Devin run ${runId}` })
     } catch (error) {
-      host.notify({ kind: 'error', message: (error && error.message) || `Could not stop ${runId}` })
+      host.notify({ kind: 'error', message: errorText(error, `Could not stop ${runId}`) })
       setStopping(false)
     }
   }
@@ -1463,7 +1482,7 @@ function NewTask() {
     } catch (err) {
       if (request === serial.current) {
         setChoices(null)
-        setError(err.message || 'Could not load models. Check CLI login and folder access, then retry.')
+        setError(errorText(err, 'Could not load models. Check CLI login and folder access, then retry.'))
       }
       return null
     } finally {
@@ -1559,7 +1578,7 @@ function NewTask() {
               setLoading(false)
               setError('')
             },
-            placeholder: 'Folder (optional), e.g. E:\\Dev\\myapp',
+            placeholder: `Folder (optional), e.g. ${FOLDER_EXAMPLE}`,
             style: {
               flex: '1 1 260px',
               minWidth: 0,
@@ -1633,8 +1652,7 @@ function NewTask() {
 function Stat({ label, value, tone }) {
   return jsxs('div', {
     style: {
-      flex: '1 1 0',
-      minWidth: 110,
+      minWidth: 0,
       padding: '10px 12px',
       borderRadius: 9,
       border: '1px solid color-mix(in srgb, var(--ui-stroke-secondary) 45%, transparent)',
@@ -1753,18 +1771,22 @@ function DevinPage({ ctx }) {
           children: [
             jsx(BrandHeader, { live: active.length > 0, active: active.length }),
             all.length
-              ? jsxs('div', {
-                  style: { display: 'flex', flexWrap: 'wrap', gap: 10 },
-                  children: [
-                    jsx(Stat, { label: 'Working now', value: active.length, tone: active.length ? 'var(--ui-accent)' : undefined }),
-                    jsx(Stat, { label: 'Finished', value: finished.length }),
-                    jsx(Stat, {
-                      label: 'Succeeded',
-                      value: finished.length ? `${Math.round((100 * succeeded) / finished.length)}%` : '–',
-                      tone: 'var(--ui-green)'
-                    }),
-                    jsx(Stat, { label: 'Files changed', value: filesTouched })
-                  ]
+              ? jsx('div', {
+                  className: 'devin-stats-wrap',
+                  // Four across, or two by two in a narrow pane (never three and one).
+                  children: jsxs('div', {
+                    className: 'devin-stats',
+                    children: [
+                      jsx(Stat, { label: 'Working now', value: active.length, tone: active.length ? 'var(--ui-accent)' : undefined }),
+                      jsx(Stat, { label: 'Finished', value: finished.length }),
+                      jsx(Stat, {
+                        label: 'Succeeded',
+                        value: finished.length ? `${Math.round((100 * succeeded) / finished.length)}%` : '–',
+                        tone: 'var(--ui-green)'
+                      }),
+                      jsx(Stat, { label: 'Files changed', value: filesTouched })
+                    ]
+                  })
                 })
               : null
           ]

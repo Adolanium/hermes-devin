@@ -40,8 +40,10 @@ permission decisions and final answer. Background Local runs started in Desktop
 can show **Allow** and **Deny** requests on the card. Outside Desktop, background
 permission requests are denied because there is no interactive answer route.
 
-The sidebar lists active runs and history. The status-bar chip shows when Devin
-is working or needs an answer. The Desktop pet can report the current action,
+The **Devin** page lists active runs and history. When the status bar is shown, its
+chip shows when Devin is working or needs an answer. Requests that need an answer also
+appear on the run card, as a notification and on the pet, so a collapsed status bar
+hides nothing you must act on. The Desktop pet can report the current action,
 and notifications can report completion or a pending request.
 
 ### Review the edits
