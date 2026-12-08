@@ -290,4 +290,4 @@ def test_resolve_cli_uses_path_and_explicit(tmp_path):
     with pytest.raises(runner.RunRefused) as info:
         runner.resolve_cli(cfg, which=lambda n: None)
     assert info.value.code == "cli_not_found"
-    assert "setup.ps1" in info.value.message and "install.sh" in info.value.message
+    assert "https://cli.devin.ai" in info.value.message and "| bash" not in info.value.message

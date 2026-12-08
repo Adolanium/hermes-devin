@@ -30,10 +30,10 @@
 </div>
 
 <p align="center">
-  <img src="assets/screenshots/desktop-review.png" width="100%" alt="Hermes Desktop reviewing a completed Devin task, with both CSS and HTML edits grouped under one file" />
+  <img src="assets/screenshots/desktop-review.png" width="100%" alt="Hermes Desktop reviewing a completed Devin task: its HTML and CSS edits, grouped by file" />
 </p>
 
-<p align="center"><sub>A real Local run in Hermes Desktop. Review shows recorded edits, not a net Git diff.</sub></p>
+<p align="center"><sub>Reviewing a sample Local run in Hermes Desktop. Review shows recorded edits, not a net Git diff.</sub></p>
 
 ## Devin does the coding. Hermes keeps the conversation.
 
@@ -83,7 +83,7 @@ before your first Cloud run.
    moves you to the next one.
 
 3. Restart Hermes. In Desktop, enable the Desktop half under
-   **Capabilities → Plugins → Devin**.
+   **Hermes Market → Plugins → Devin** (**Capabilities → Plugins** in the classic interface).
 4. For Local ACP, choose a supported permission mode such as `accept-edits`.
    Current Devin builds cannot honor the default `normal` mode over ACP, so the
    plugin refuses those runs. See [installation and first-run settings](docs/getting-started/installation.md).

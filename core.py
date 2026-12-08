@@ -105,11 +105,13 @@ def default_yield_requested() -> bool:
 
 
 def default_session_key() -> str:
+    """The conversation a background run reports back to (``HERMES_SESSION_KEY``, read
+    through Hermes' public task-local session context)."""
     try:
-        from tools.approval_context import get_current_session_key
+        from gateway.session_context import get_session_env
     except Exception:
         return ""
-    key = get_current_session_key(default="")
+    key = get_session_env("HERMES_SESSION_KEY") or ""
     return "" if key in ("", "default") else str(key)
 
 
