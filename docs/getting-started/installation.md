@@ -33,13 +33,13 @@ devin auth status
 Use the Hermes installation and profile where you want the plugin:
 
 ```sh
-hermes plugins install hermes-devin
+hermes plugins install devin
 hermes plugins enable devin
 ```
 
-`hermes-devin` is the catalog entry, which installs the reviewed commit. The plugin
-key Hermes uses after installation is `devin`. Run `hermes plugins update devin`
-to move to the next reviewed commit.
+`devin` is the catalog entry, which installs the reviewed commit, and also the plugin
+key Hermes uses after installation. Run `hermes plugins update devin` to move to the
+next reviewed commit.
 
 To track the repository instead of the catalog, install `Adolanium/hermes-devin`.
 That install does not follow catalog updates. A linked development checkout and a Git

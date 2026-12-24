@@ -75,7 +75,7 @@ before your first Cloud run.
 
    ```sh
    devin auth login
-   hermes plugins install hermes-devin
+   hermes plugins install devin
    hermes plugins enable devin
    ```
 
